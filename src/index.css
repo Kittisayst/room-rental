@@ -1,0 +1,17 @@
+@import "@fontsource/noto-sans-lao/400.css";
+@import "@fontsource/noto-sans-lao/500.css";
+@import "@fontsource/noto-sans-lao/600.css";
+@import "@fontsource/noto-sans-lao/700.css";
+
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  font-family: "Noto Sans Lao", system-ui, "Segoe UI", Roboto, sans-serif;
+}
+
+#root {
+  min-height: 100svh;
+}
