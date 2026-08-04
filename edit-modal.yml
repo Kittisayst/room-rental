@@ -1,0 +1,277 @@
+- generic [ref=e1]:
+  - generic [ref=e4]:
+    - complementary [ref=e5]:
+      - generic [ref=e6]:
+        - link "ຈັດການຫ້ອງແຖວ" [ref=e7] [cursor=pointer]:
+          - /url: /
+        - menu [ref=e8]:
+          - menuitem "home ພາບລວມ" [ref=e9] [cursor=pointer]:
+            - img "home" [ref=e10]
+            - generic [ref=e13]: ພາບລວມ
+          - menuitem "bank ຫ້ອງ" [ref=e14] [cursor=pointer]:
+            - img "bank" [ref=e15]
+            - generic [ref=e18]: ຫ້ອງ
+          - menuitem "team ຜູ້ເຊົ່າ" [ref=e19] [cursor=pointer]:
+            - img "team" [ref=e20]
+            - generic [ref=e23]: ຜູ້ເຊົ່າ
+          - menuitem "file-text ສັນຍາ" [ref=e24] [cursor=pointer]:
+            - img "file-text" [ref=e25]
+            - generic [ref=e28]: ສັນຍາ
+          - menuitem "wallet ບິນ/ຊຳລະ" [ref=e29] [cursor=pointer]:
+            - img "wallet" [ref=e30]
+            - generic [ref=e33]: ບິນ/ຊຳລະ
+    - generic [ref=e34]:
+      - banner [ref=e35]:
+        - button "ຫຍໍ້ເມນູ" [ref=e36] [cursor=pointer]:
+          - img "menu-fold" [ref=e38]
+      - main [ref=e41]:
+        - generic [ref=e42]:
+          - generic [ref=e43]:
+            - heading "ຈັດການຫ້ອງ" [level=5] [ref=e44]
+            - button "+ ເພີ່ມຫ້ອງ" [ref=e45] [cursor=pointer]
+          - generic [ref=e47]:
+            - button "ດາວໂຫຼດ Excel" [ref=e49] [cursor=pointer]
+            - button "ພິມລາຍງານ" [ref=e52] [cursor=pointer]
+          - generic [ref=e132]:
+            - table [ref=e136]:
+              - rowgroup [ref=e137]:
+                - row [ref=e138]:
+                  - columnheader "ຫ້ອງ" [ref=e139]
+                  - columnheader "ປະເພດ" [ref=e140]
+                  - columnheader "ລາຄາ/ເດືອນ" [ref=e141]
+                  - columnheader "ລາຄາ/ປີ" [ref=e142]
+                  - columnheader "ສະຖານະ" [ref=e143]
+                  - columnheader "ໝາຍເຫດ" [ref=e144]
+                  - columnheader [ref=e145]
+              - rowgroup [ref=e146]:
+                - row [ref=e147]:
+                  - cell [ref=e148]:
+                    - link "1" [ref=e149] [cursor=pointer]:
+                      - /url: /rooms/R01
+                  - cell "ຫ້ອງທຳມະດາ" [ref=e150]
+                  - cell "800,000" [ref=e151]
+                  - cell "8,800,000" [ref=e152]
+                  - cell [ref=e153]:
+                    - generic [ref=e154] [cursor=pointer]:
+                      - generic "ມີຄົນເຊົ່າ" [ref=e155]:
+                        - text: ມີຄົນເຊົ່າ
+                        - combobox [ref=e156]
+                      - img "down" [ref=e158]
+                  - cell [ref=e161]
+                  - cell [ref=e162]:
+                    - generic [ref=e163]:
+                      - button "ແກ້ໄຂ" [ref=e165] [cursor=pointer]
+                      - button "ລຶບ" [ref=e168] [cursor=pointer]
+                - row [ref=e170]:
+                  - cell [ref=e171]:
+                    - link "2" [ref=e172] [cursor=pointer]:
+                      - /url: /rooms/R02
+                  - cell "ຫ້ອງທຳມະດາ" [ref=e173]
+                  - cell "850,000" [ref=e174]
+                  - cell "9,350,000" [ref=e175]
+                  - cell [ref=e176]:
+                    - generic [ref=e177] [cursor=pointer]:
+                      - generic "ມີຄົນເຊົ່າ" [ref=e178]:
+                        - text: ມີຄົນເຊົ່າ
+                        - combobox [ref=e179]
+                      - img "down" [ref=e181]
+                  - cell [ref=e184]
+                  - cell [ref=e185]:
+                    - generic [ref=e186]:
+                      - button "ແກ້ໄຂ" [ref=e188] [cursor=pointer]
+                      - button "ລຶບ" [ref=e191] [cursor=pointer]
+                - row [ref=e193]:
+                  - cell [ref=e194]:
+                    - link "3" [ref=e195] [cursor=pointer]:
+                      - /url: /rooms/R03
+                  - cell "ຫ້ອງທຳມະດາ" [ref=e196]
+                  - cell "900,000" [ref=e197]
+                  - cell "9,900,000" [ref=e198]
+                  - cell [ref=e199]:
+                    - generic [ref=e200] [cursor=pointer]:
+                      - generic "ມີຄົນເຊົ່າ" [ref=e201]:
+                        - text: ມີຄົນເຊົ່າ
+                        - combobox [ref=e202]
+                      - img "down" [ref=e204]
+                  - cell [ref=e207]
+                  - cell [ref=e208]:
+                    - generic [ref=e209]:
+                      - button "ແກ້ໄຂ" [ref=e211] [cursor=pointer]
+                      - button "ລຶບ" [ref=e214] [cursor=pointer]
+                - row [ref=e216]:
+                  - cell [ref=e217]:
+                    - link "4" [ref=e218] [cursor=pointer]:
+                      - /url: /rooms/R04
+                  - cell "ຫ້ອງທຳມະດາ" [ref=e219]
+                  - cell "900,000" [ref=e220]
+                  - cell "9,900,000" [ref=e221]
+                  - cell [ref=e222]:
+                    - generic [ref=e223] [cursor=pointer]:
+                      - generic "ມີຄົນເຊົ່າ" [ref=e224]:
+                        - text: ມີຄົນເຊົ່າ
+                        - combobox [ref=e225]
+                      - img "down" [ref=e227]
+                  - cell [ref=e230]
+                  - cell [ref=e231]:
+                    - generic [ref=e232]:
+                      - button "ແກ້ໄຂ" [ref=e234] [cursor=pointer]
+                      - button "ລຶບ" [ref=e237] [cursor=pointer]
+                - row [ref=e239]:
+                  - cell [ref=e240]:
+                    - link "5" [ref=e241] [cursor=pointer]:
+                      - /url: /rooms/R05
+                  - cell "ຫ້ອງທຳມະດາ" [ref=e242]
+                  - cell "950,000" [ref=e243]
+                  - cell "10,450,000" [ref=e244]
+                  - cell [ref=e245]:
+                    - generic [ref=e246] [cursor=pointer]:
+                      - generic "ມີຄົນເຊົ່າ" [ref=e247]:
+                        - text: ມີຄົນເຊົ່າ
+                        - combobox [ref=e248]
+                      - img "down" [ref=e250]
+                  - cell [ref=e253]
+                  - cell [ref=e254]:
+                    - generic [ref=e255]:
+                      - button "ແກ້ໄຂ" [ref=e257] [cursor=pointer]
+                      - button "ລຶບ" [ref=e260] [cursor=pointer]
+                - row [ref=e262]:
+                  - cell [ref=e263]:
+                    - link "6" [ref=e264] [cursor=pointer]:
+                      - /url: /rooms/R06
+                  - cell "ຫ້ອງທຳມະດາ" [ref=e265]
+                  - cell "950,000" [ref=e266]
+                  - cell "10,450,000" [ref=e267]
+                  - cell [ref=e268]:
+                    - generic [ref=e269] [cursor=pointer]:
+                      - generic "ມີຄົນເຊົ່າ" [ref=e270]:
+                        - text: ມີຄົນເຊົ່າ
+                        - combobox [ref=e271]
+                      - img "down" [ref=e273]
+                  - cell [ref=e276]
+                  - cell [ref=e277]:
+                    - generic [ref=e278]:
+                      - button "ແກ້ໄຂ" [ref=e280] [cursor=pointer]
+                      - button "ລຶບ" [ref=e283] [cursor=pointer]
+                - row [ref=e285]:
+                  - cell [ref=e286]:
+                    - link "7" [ref=e287] [cursor=pointer]:
+                      - /url: /rooms/R07
+                  - cell "ຫ້ອງທຳມະດາ" [ref=e288]
+                  - cell "1,000,000" [ref=e289]
+                  - cell "11,000,000" [ref=e290]
+                  - cell [ref=e291]:
+                    - generic [ref=e292] [cursor=pointer]:
+                      - generic "ຫວ່າງ" [ref=e293]:
+                        - text: ຫວ່າງ
+                        - combobox [ref=e294]
+                      - img "down" [ref=e296]
+                  - cell [ref=e299]
+                  - cell [ref=e300]:
+                    - generic [ref=e301]:
+                      - button "ແກ້ໄຂ" [ref=e303] [cursor=pointer]
+                      - button "ລຶບ" [ref=e306] [cursor=pointer]
+                - row [ref=e308]:
+                  - cell [ref=e309]:
+                    - link "8" [ref=e310] [cursor=pointer]:
+                      - /url: /rooms/R08
+                  - cell "ຫ້ອງທຳມະດາ" [ref=e311]
+                  - cell "1,000,000" [ref=e312]
+                  - cell "11,000,000" [ref=e313]
+                  - cell [ref=e314]:
+                    - generic [ref=e315] [cursor=pointer]:
+                      - generic "ຫວ່າງ" [ref=e316]:
+                        - text: ຫວ່າງ
+                        - combobox [ref=e317]
+                      - img "down" [ref=e319]
+                  - cell [ref=e322]
+                  - cell [ref=e323]:
+                    - generic [ref=e324]:
+                      - button "ແກ້ໄຂ" [ref=e326] [cursor=pointer]
+                      - button "ລຶບ" [ref=e329] [cursor=pointer]
+                - row [ref=e331]:
+                  - cell [ref=e332]:
+                    - link "9" [ref=e333] [cursor=pointer]:
+                      - /url: /rooms/R09
+                  - cell "ຫ້ອງທຳມະດາ" [ref=e334]
+                  - cell "1,100,000" [ref=e335]
+                  - cell "12,100,000" [ref=e336]
+                  - cell [ref=e337]:
+                    - generic [ref=e338] [cursor=pointer]:
+                      - generic "ຫວ່າງ" [ref=e339]:
+                        - text: ຫວ່າງ
+                        - combobox [ref=e340]
+                      - img "down" [ref=e342]
+                  - cell [ref=e345]
+                  - cell [ref=e346]:
+                    - generic [ref=e347]:
+                      - button "ແກ້ໄຂ" [ref=e349] [cursor=pointer]
+                      - button "ລຶບ" [ref=e352] [cursor=pointer]
+                - row [ref=e354]:
+                  - cell [ref=e355]:
+                    - link "10" [ref=e356] [cursor=pointer]:
+                      - /url: /rooms/R10
+                  - cell "ຫ້ອງແອ" [ref=e357]
+                  - cell "1,500,000" [ref=e358]
+                  - cell "16,500,000" [ref=e359]
+                  - cell [ref=e360]:
+                    - generic [ref=e361] [cursor=pointer]:
+                      - generic "ສ້ອມແປງ" [ref=e362]:
+                        - text: ສ້ອມແປງ
+                        - combobox [ref=e363]
+                      - img "down" [ref=e365]
+                  - cell "ກຳລັງສ້ອມແປງລະບົບໄຟຟ້າ" [ref=e368]
+                  - cell [ref=e369]:
+                    - generic [ref=e370]:
+                      - button "ແກ້ໄຂ" [ref=e372] [cursor=pointer]
+                      - button "ລຶບ" [ref=e375] [cursor=pointer]
+            - list [ref=e377]:
+              - listitem "Previous Page" [ref=e378]:
+                - button [disabled] [ref=e379]:
+                  - img "left" [ref=e380]
+              - listitem "1" [ref=e383] [cursor=pointer]
+              - listitem "2" [ref=e385] [cursor=pointer]
+              - listitem "Next Page" [ref=e387] [cursor=pointer]:
+                - button [ref=e388]:
+                  - img "right" [ref=e389]
+  - generic [ref=e392]:
+    - dialog "ແກ້ໄຂຫ້ອງ 7":
+      - generic [ref=e393]:
+        - button "Close" [active] [ref=e394] [cursor=pointer]:
+          - generic "Close" [ref=e395]:
+            - img "close" [ref=e396]
+        - generic [ref=e399]: ແກ້ໄຂຫ້ອງ 7
+        - generic [ref=e402]:
+          - generic [ref=e404]:
+            - generic "ເລກຫ້ອງ" [ref=e406]: "* ເລກຫ້ອງ"
+            - textbox "* ເລກຫ້ອງ" [ref=e410]:
+              - /placeholder: ເຊັ່ນ 11
+              - text: "7"
+          - generic [ref=e412]:
+            - generic "ປະເພດຫ້ອງ (ຖ້າມີ)" [ref=e414]
+            - textbox "ປະເພດຫ້ອງ (ຖ້າມີ)" [ref=e418]:
+              - /placeholder: ເຊັ່ນ ຫ້ອງແອ
+              - text: ຫ້ອງທຳມະດາ
+          - generic [ref=e420]:
+            - generic "ລາຄາ/ເດືອນ" [ref=e422]: "* ລາຄາ/ເດືອນ"
+            - generic [ref=e426]:
+              - spinbutton "* ລາຄາ/ເດືອນ" [ref=e427]: "1000000"
+              - generic:
+                - button "Increase Value" [ref=e428] [cursor=pointer]:
+                  - img "up" [ref=e429]
+                - button "Decrease Value" [ref=e432] [cursor=pointer]:
+                  - img "down" [ref=e433]
+          - generic [ref=e437]:
+            - generic "ລາຄາ/ປີ (ຖ້າມີ)" [ref=e439]
+            - generic [ref=e443]:
+              - spinbutton "ລາຄາ/ປີ (ຖ້າມີ)" [ref=e444]: "11000000"
+              - generic:
+                - button "Increase Value" [ref=e445] [cursor=pointer]:
+                  - img "up" [ref=e446]
+                - button "Decrease Value" [ref=e449] [cursor=pointer]:
+                  - img "down" [ref=e450]
+          - generic [ref=e454]:
+            - generic "ໝາຍເຫດ (ຖ້າມີ)" [ref=e456]
+            - textbox "ໝາຍເຫດ (ຖ້າມີ)" [ref=e460]
+        - generic [ref=e461]:
+          - button "ຍົກເລີກ" [ref=e462] [cursor=pointer]
+          - button "ບັນທຶກ" [ref=e464] [cursor=pointer]

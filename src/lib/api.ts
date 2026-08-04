@@ -4,6 +4,7 @@ import type {
   Contract,
   DashboardSummary,
   Payment,
+  RevenueTrendPoint,
   Room,
   Tenant,
 } from "../types";
@@ -56,6 +57,14 @@ export const api = {
   getPayments: (filters?: { period?: string; status?: string; contractId?: string }) =>
     get<Payment[]>("getPayments", filters),
   getDashboardSummary: () => get<DashboardSummary>("getDashboardSummary"),
+  getRevenueTrend: (months = 6) => get<RevenueTrendPoint[]>("getRevenueTrend", { months: String(months) }),
+
+  addRoom: (data: Omit<Room, "id" | "RoomID" | "Status">) => post<Room>("addRoom", data),
+  updateRoom: (
+    roomId: string,
+    data: Partial<Pick<Room, "RoomNo" | "Type" | "MonthlyPrice" | "YearlyPrice" | "Note">>
+  ) => post<Room>("updateRoom", { RoomID: roomId, ...data }),
+  deleteRoom: (roomId: string) => post<{ id: string }>("deleteRoom", { RoomID: roomId }),
 
   addTenant: (data: Omit<Tenant, "id" | "TenantID" | "Status">) =>
     post<Tenant>("addTenant", data),
@@ -63,12 +72,24 @@ export const api = {
     post<Tenant>("updateTenant", { TenantID: tenantId, ...data }),
   moveOutTenant: (tenantId: string) =>
     post<Tenant>("moveOutTenant", { TenantID: tenantId }),
+  deleteTenant: (tenantId: string) => post<{ id: string }>("deleteTenant", { TenantID: tenantId }),
 
   createContract: (data: Omit<Contract, "id" | "ContractID" | "Status">) =>
     post<{ contract: Contract; payments: Payment[] }>("createContract", data),
+  updateContract: (
+    contractId: string,
+    data: Partial<Pick<Contract, "RentAmount" | "EndDate" | "Deposit" | "Status">>
+  ) => post<Contract>("updateContract", { ContractID: contractId, ...data }),
+  deleteContract: (contractId: string) =>
+    post<{ id: string }>("deleteContract", { ContractID: contractId }),
 
   recordPayment: (paymentIds: string[], paidDate?: string) =>
     post<Payment[]>("recordPayment", { paymentIds, PaidDate: paidDate }),
+  unpayPayment: (paymentId: string) => post<Payment>("unpayPayment", { PaymentID: paymentId }),
+  updatePayment: (paymentId: string, data: Partial<Pick<Payment, "Amount" | "DueDate">>) =>
+    post<Payment>("updatePayment", { PaymentID: paymentId, ...data }),
+  deletePayment: (paymentId: string) =>
+    post<{ id: string }>("deletePayment", { PaymentID: paymentId }),
 
   updateRoomStatus: (roomId: string, status: Room["Status"]) =>
     post<Room>("updateRoomStatus", { RoomID: roomId, Status: status }),

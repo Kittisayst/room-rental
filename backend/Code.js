@@ -34,6 +34,11 @@ function doGet(e) {
       case "getDashboardSummary":
         return jsonResponse_({ success: true, data: buildDashboardSummary_() });
 
+      case "getRevenueTrend": {
+        const months = e.parameter.months ? parseInt(e.parameter.months, 10) : 6;
+        return jsonResponse_({ success: true, data: buildRevenueTrend_(months) });
+      }
+
       default:
         return jsonResponse_({ success: false, type: "NotFoundError", error: "ບໍ່ຮູ້ຈັກ action: " + action });
     }
@@ -48,6 +53,9 @@ function doPost(e) {
     const action = (e.parameter && e.parameter.action) || body.action;
 
     switch (action) {
+      case "addRoom":
+        return jsonResponse_(addRoom_(body));
+
       case "addTenant":
         return jsonResponse_(addTenant_(body));
 
@@ -60,17 +68,41 @@ function doPost(e) {
       case "moveOutTenant":
         return jsonResponse_(moveOutTenant_(body.TenantID));
 
+      case "deleteTenant":
+        return jsonResponse_(deleteTenant_(body.TenantID));
+
       case "createContract":
         return jsonResponse_(createContract_(body));
 
+      case "updateContract":
+        return jsonResponse_(updateContract_(body));
+
+      case "deleteContract":
+        return jsonResponse_(deleteContract_(body.ContractID));
+
       case "recordPayment":
         return jsonResponse_(recordPayment_(body));
+
+      case "unpayPayment":
+        return jsonResponse_(unpayPayment_(body.PaymentID));
+
+      case "updatePayment":
+        return jsonResponse_(updatePayment_(body));
+
+      case "deletePayment":
+        return jsonResponse_(deletePayment_(body.PaymentID));
 
       case "updateRoomStatus": {
         const room = findOneWhere_(roomsTable_(), "RoomID", body.RoomID);
         if (!room) return jsonResponse_({ success: false, type: "NotFoundError", error: "ບໍ່ພົບຫ້ອງນີ້" });
         return jsonResponse_(roomsTable_().update(room.id, { Status: body.Status }));
       }
+
+      case "updateRoom":
+        return jsonResponse_(updateRoom_(body));
+
+      case "deleteRoom":
+        return jsonResponse_(deleteRoom_(body.RoomID));
 
       default:
         return jsonResponse_({ success: false, type: "NotFoundError", error: "ບໍ່ຮູ້ຈັກ action: " + action });

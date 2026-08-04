@@ -10,8 +10,20 @@
 body {
   margin: 0;
   font-family: "Noto Sans Lao", system-ui, "Segoe UI", Roboto, sans-serif;
+  background-color: Canvas;
+  color: CanvasText;
 }
 
 #root {
   min-height: 100svh;
+}
+
+.page-content {
+  padding: 24px;
+}
+
+@media (max-width: 576px) {
+  .page-content {
+    padding: 12px;
+  }
 }

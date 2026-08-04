@@ -1,5 +1,6 @@
 export type RoomStatus = "ຫວ່າງ" | "ມີຄົນເຊົ່າ" | "ສ້ອມແປງ";
 export type TenantStatus = "ພັກຢູ່" | "ຍ້າຍອອກແລ້ວ";
+export type Gender = "ຊາຍ" | "ຍິງ";
 export type RentType = "ລາຍເດືອນ" | "ລາຍປີ";
 export type ContractStatus = "ໃຊ້ງານ" | "ໝົດອາຍຸ" | "ຍົກເລີກ";
 export type PaymentStatus = "ຄ້າງ" | "ຈ່າຍແລ້ວ" | "ເກີນກຳນົດ";
@@ -24,6 +25,9 @@ export interface Tenant {
   RoomID: string;
   MoveInDate: string;
   Status: TenantStatus;
+  Gender?: Gender;
+  DateOfBirth?: string;
+  Nationality?: string;
 }
 
 export interface Contract {
@@ -49,6 +53,11 @@ export interface Payment {
   PaidDate?: string;
   PaidAmount?: number;
   Status: PaymentStatus;
+}
+
+export interface RevenueTrendPoint {
+  period: string;
+  revenue: number;
 }
 
 export interface DashboardSummary {

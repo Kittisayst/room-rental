@@ -9,14 +9,34 @@ export function useContracts(filters?: { roomId?: string; tenantId?: string }) {
   });
 }
 
+function invalidateContractRelated(queryClient: ReturnType<typeof useQueryClient>) {
+  queryClient.invalidateQueries({ queryKey: ["contracts"] });
+  queryClient.invalidateQueries({ queryKey: ["payments"] });
+  queryClient.invalidateQueries({ queryKey: ["dashboardSummary"] });
+  queryClient.invalidateQueries({ queryKey: ["revenueTrend"] });
+}
+
 export function useCreateContract() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (data: Omit<Contract, "id" | "ContractID" | "Status">) => api.createContract(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["contracts"] });
-      queryClient.invalidateQueries({ queryKey: ["payments"] });
-      queryClient.invalidateQueries({ queryKey: ["dashboardSummary"] });
-    },
+    onSuccess: () => invalidateContractRelated(queryClient),
+  });
+}
+
+export function useUpdateContract() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ contractId, data }: { contractId: string; data: Parameters<typeof api.updateContract>[1] }) =>
+      api.updateContract(contractId, data),
+    onSuccess: () => invalidateContractRelated(queryClient),
+  });
+}
+
+export function useDeleteContract() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (contractId: string) => api.deleteContract(contractId),
+    onSuccess: () => invalidateContractRelated(queryClient),
   });
 }

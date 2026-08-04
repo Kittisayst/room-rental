@@ -27,7 +27,10 @@ function tenantsTable_() {
     IDCard: { type: "string" },
     RoomID: { type: "string", required: true },
     MoveInDate: { type: "string", required: true },
-    Status: { type: "string", enum: ["ພັກຢູ່", "ຍ້າຍອອກແລ້ວ"], default: "ພັກຢູ່" }
+    Status: { type: "string", enum: ["ພັກຢູ່", "ຍ້າຍອອກແລ້ວ"], default: "ພັກຢູ່" },
+    Gender: { type: "string", enum: ["ຊາຍ", "ຍິງ"] },
+    DateOfBirth: { type: "string" },
+    Nationality: { type: "string" }
   });
 }
 

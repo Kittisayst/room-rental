@@ -5,6 +5,8 @@ import { useTenants } from "../hooks/useTenants";
 import { useContracts } from "../hooks/useContracts";
 import { usePayments } from "../hooks/usePayments";
 import { LoadingState, ErrorState } from "../components/Feedback";
+import { formatDate, formatPeriod } from "../lib/date";
+import { formatKip } from "../lib/format";
 import type { Room } from "../types";
 
 const { Title, Text } = Typography;
@@ -47,13 +49,13 @@ export function RoomDetail() {
               ຫ້ອງ {room.RoomNo}
             </Title>
             <Text type="secondary">
-              ຄ່າເຊົ່າ/ເດືອນ {room.MonthlyPrice.toLocaleString()} ກີບ
-              {room.YearlyPrice ? ` · ຄ່າເຊົ່າ/ປີ ${room.YearlyPrice.toLocaleString()} ກີບ` : ""}
+              ຄ່າເຊົ່າ/ເດືອນ {formatKip(room.MonthlyPrice)}
+              {room.YearlyPrice ? ` · ຄ່າເຊົ່າ/ປີ ${formatKip(room.YearlyPrice)}` : ""}
             </Text>
           </div>
           <Select<Room["Status"]>
             value={room.Status}
-            style={{ width: 160 }}
+            style={{ width: 160, flexShrink: 0 }}
             loading={updateStatus.isPending}
             onChange={handleStatusChange}
             options={roomStatuses.map((s) => ({ value: s, label: s }))}
@@ -76,12 +78,12 @@ export function RoomDetail() {
               dataSource={tenants.data}
               locale={{ emptyText: "ຍັງບໍ່ເຄີຍມີຜູ້ເຊົ່າ" }}
               renderItem={(t) => (
-                <List.Item>
+                <List.Item style={{ flexWrap: "wrap", gap: 8 }}>
                   <span>
                     {t.Name} · {t.Phone}
                   </span>
                   <Text type="secondary">
-                    {t.MoveInDate} · {t.Status}
+                    {formatDate(t.MoveInDate)} · {t.Status}
                   </Text>
                 </List.Item>
               )}
@@ -100,12 +102,12 @@ export function RoomDetail() {
               dataSource={contracts.data}
               locale={{ emptyText: "ຍັງບໍ່ເຄີຍມີສັນຍາ" }}
               renderItem={(c) => (
-                <List.Item>
+                <List.Item style={{ flexWrap: "wrap", gap: 8 }}>
                   <span>
-                    {c.RentType} · {c.StartDate} — {c.EndDate}
+                    {c.RentType} · {formatDate(c.StartDate)} — {formatDate(c.EndDate)}
                   </span>
                   <Space>
-                    <Text type="secondary">{c.RentAmount.toLocaleString()} ກີບ</Text>
+                    <Text type="secondary">{formatKip(c.RentAmount)}</Text>
                     <Tag color={c.Status === "ໃຊ້ງານ" ? "success" : "default"}>{c.Status}</Tag>
                   </Space>
                 </List.Item>
@@ -125,10 +127,12 @@ export function RoomDetail() {
               <List
                 dataSource={payments.data}
                 renderItem={(p) => (
-                  <List.Item>
-                    <span>{p.PeriodLabel}</span>
+                  <List.Item style={{ flexWrap: "wrap", gap: 8 }}>
+                    <span>
+                      {formatPeriod(p.PeriodLabel)} · ຄົບກຳນົດ {formatDate(p.DueDate)}
+                    </span>
                     <Space>
-                      <Text type="secondary">{p.Amount.toLocaleString()} ກີບ</Text>
+                      <Text type="secondary">{formatKip(p.Amount)}</Text>
                       <Tag>{p.Status}</Tag>
                     </Space>
                   </List.Item>

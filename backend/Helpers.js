@@ -48,6 +48,30 @@ function formatDate_(date) {
   return Utilities.formatDate(date, "Asia/Bangkok", "yyyy-MM-dd");
 }
 
+// Google Sheets ບາງຄັ້ງ auto-convert cell ທີ່ຂຽນເປັນ string ວັນທີ ("2026-05-03") ໃຫ້ກາຍເປັນ Date cell ຈິງ,
+// ແລະ SheetORM ເອງເມື່ອອ່ານຄືນມາ ກໍ່ String(dateObject) ແບບກົງໆ (ບໍ່ແມ່ນ toISOString/formatDate) ກ່ອນສົ່ງຄືນແຖວ —
+// ຄ່າທີ່ໄດ້ຈຶ່ງເປັນ string ຮູບແບບ "Mon Aug 03 2026 00:00:00 GMT+0700 (...)" ບໍ່ແມ່ນ Date object ອີກຕໍ່ໄປ
+// (instanceof Date ຈຶ່ງກວດບໍ່ໄດ້) ແລະ ບໍ່ແມ່ນ "yyyy-MM-dd" ຄືທີ່ code ຄາດໄວ້ — ຕ້ອງ parse ຄືນດ້ວຍ new Date()
+// (ຮັບໄດ້ທັງ Date object ແລະ string ຮູບແບບນີ້) ແລ້ວ format ໃໝ່ໃຫ້ສະອາດທຸກຄັ້ງກ່ອນນຳໄປປຽບທຽບ/ຄຳນວນ ຫຼືສົ່ງອອກ API
+function normalizeDateStr_(value, pattern) {
+  if (!value) return value;
+  if (typeof value === "string" && /^\d{4}-\d{2}(-\d{2})?$/.test(value)) return value; // ສະອາດແລ້ວ
+
+  const d = value instanceof Date ? value : new Date(value);
+  if (!isNaN(d.getTime())) {
+    return Utilities.formatDate(d, "Asia/Bangkok", pattern || "yyyy-MM-dd");
+  }
+  return value; // parse ບໍ່ໄດ້ ຄືນຄ່າເດີມໄວ້ກ່ອນ ບໍ່ໃຫ້ລົ້ມທັງລະບົບ
+}
+
+function normalizePaymentRow_(p) {
+  return Object.assign({}, p, {
+    PeriodLabel: normalizeDateStr_(p.PeriodLabel, "yyyy-MM"),
+    DueDate: normalizeDateStr_(p.DueDate, "yyyy-MM-dd"),
+    PaidDate: normalizeDateStr_(p.PaidDate, "yyyy-MM-dd")
+  });
+}
+
 function addMonths_(date, months) {
   const d = new Date(date.getTime());
   d.setMonth(d.getMonth() + months);
@@ -58,7 +82,7 @@ function addMonths_(date, months) {
 function withComputedOverdue_(result) {
   if (!result || result.success === false) return result;
   const today = formatDate_(new Date());
-  const data = (result.data || []).map(function (p) {
+  const data = (result.data || []).map(normalizePaymentRow_).map(function (p) {
     if (p.Status === "ຄ້າງ" && p.DueDate && String(p.DueDate) < today) {
       return Object.assign({}, p, { Status: "ເກີນກຳນົດ" });
     }
@@ -94,7 +118,7 @@ function generatePaymentsForContract_(contract) {
 
 function buildDashboardSummary_() {
   const rooms = unwrap_(roomsTable_().findAll()) || [];
-  const payments = unwrap_(paymentsTable_().findAll()) || [];
+  const payments = (unwrap_(paymentsTable_().findAll()) || []).map(normalizePaymentRow_);
 
   const roomCounts = { total: rooms.length, "ຫວ່າງ": 0, "ມີຄົນເຊົ່າ": 0, "ສ້ອມແປງ": 0 };
   rooms.forEach(function (r) {
@@ -132,4 +156,23 @@ function buildDashboardSummary_() {
     pending: { count: pendingCount, amount: pendingAmount },
     overdue: { count: overdueCount, amount: overdueAmount }
   };
+}
+
+// ແນວໂນ້ມລາຍຮັບ N ເດືອນຍ້ອນຫຼັງ (ຮວມເດືອນປັດຈຸບັນ) ສຳລັບກຣາບໃນ Dashboard
+function buildRevenueTrend_(months) {
+  const n = months && months > 0 ? Math.min(months, 24) : 6;
+  const payments = (unwrap_(paymentsTable_().findAll()) || []).map(normalizePaymentRow_);
+
+  const result = [];
+  for (let i = n - 1; i >= 0; i--) {
+    const label = Utilities.formatDate(addMonths_(new Date(), -i), "Asia/Bangkok", "yyyy-MM");
+    let revenue = 0;
+    payments.forEach(function (p) {
+      if (p.Status === "ຈ່າຍແລ້ວ" && p.PaidDate && String(p.PaidDate).slice(0, 7) === label) {
+        revenue += Number(p.PaidAmount || 0);
+      }
+    });
+    result.push({ period: label, revenue: revenue });
+  }
+  return result;
 }

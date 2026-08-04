@@ -39,3 +39,11 @@ export function useMoveOutTenant() {
     onSuccess: () => invalidateTenantRelated(queryClient),
   });
 }
+
+export function useDeleteTenant() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (tenantId: string) => api.deleteTenant(tenantId),
+    onSuccess: () => invalidateTenantRelated(queryClient),
+  });
+}

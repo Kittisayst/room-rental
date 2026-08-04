@@ -1,37 +1,52 @@
-import { Card, Col, Row, Space, Statistic, Tag, Typography } from "antd";
+import { Card, Col, Row, Space, Statistic, Tag, theme, Typography } from "antd";
 import { Link } from "react-router-dom";
+import dayjs from "dayjs";
+import { Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useRooms } from "../hooks/useRooms";
-import { useDashboardSummary } from "../hooks/useDashboard";
+import { useContracts } from "../hooks/useContracts";
+import { useDashboardSummary, useRevenueTrend } from "../hooks/useDashboard";
 import { LoadingState, ErrorState } from "../components/Feedback";
-import type { Room } from "../types";
+import { useStatusColors } from "../lib/statusColors";
+import { formatKip } from "../lib/format";
+import { formatDate, formatPeriod } from "../lib/date";
 
 const { Title } = Typography;
 
-const statusColor: Record<Room["Status"], string> = {
-  "ຫວ່າງ": "#e6f4ea",
-  "ມີຄົນເຊົ່າ": "#fdecea",
-  "ສ້ອມແປງ": "#fff7e6",
-};
-
-const statusBorder: Record<Room["Status"], string> = {
-  "ຫວ່າງ": "#52c41a",
-  "ມີຄົນເຊົ່າ": "#f5222d",
-  "ສ້ອມແປງ": "#faad14",
-};
-
-const statusTextColor: Record<Room["Status"], string> = {
-  "ຫວ່າງ": "#237804",
-  "ມີຄົນເຊົ່າ": "#a8071a",
-  "ສ້ອມແປງ": "#ad6800",
-};
-
-function formatKip(amount: number) {
-  return new Intl.NumberFormat("lo-LA").format(amount) + " ກີບ";
+function formatDaysLeft(endDate: string) {
+  const days = dayjs(endDate).startOf("day").diff(dayjs().startOf("day"), "day");
+  if (days < 0) return "ໝົດອາຍຸແລ້ວ";
+  if (days === 0) return "ໝົດມື້ນີ້";
+  return `${days} ວັນ`;
 }
 
 export function Dashboard() {
+  const { token } = theme.useToken();
+  const statusColors = useStatusColors();
   const rooms = useRooms();
+  const contracts = useContracts();
   const summary = useDashboardSummary();
+  const revenueTrend = useRevenueTrend(6);
+
+  const trendData = (revenueTrend.data ?? []).map((p) => ({
+    ...p,
+    label: formatPeriod(p.period),
+  }));
+
+  const occupancyData = summary.data
+    ? (["ຫວ່າງ", "ມີຄົນເຊົ່າ", "ສ້ອມແປງ"] as const)
+        .map((s) => ({ name: s, value: summary.data!.rooms[s] }))
+        .filter((d) => d.value > 0)
+    : [];
+
+  // ຫ້ອງໜຶ່ງຄວນມີສັນຍາໃຊ້ງານໄດ້ຄັ້ງລະ 1 ອັນ — ເກັບເອົາອັນລ້າສຸດຖ້າມີຫຼາຍກວ່ານັ້ນ
+  const contractEndDateByRoom = new Map<string, string>();
+  (contracts.data ?? []).forEach((c) => {
+    if (c.Status !== "ໃຊ້ງານ") return;
+    const existing = contractEndDateByRoom.get(c.RoomID);
+    if (!existing || dayjs(c.EndDate).isAfter(dayjs(existing))) {
+      contractEndDateByRoom.set(c.RoomID, c.EndDate);
+    }
+  });
 
   return (
     <Space orientation="vertical" size={24} style={{ width: "100%" }}>
@@ -57,7 +72,7 @@ export function Dashboard() {
             <Statistic
               title="ບິນຄ້າງ"
               value={summary.data ? `${summary.data.pending.count} ໃບ` : "-"}
-              styles={{ content: { color: "#ad6800" } }}
+              styles={{ content: { color: token.colorWarningText } }}
             />
           </Card>
         </Col>
@@ -66,9 +81,70 @@ export function Dashboard() {
             <Statistic
               title="ບິນເກີນກຳນົດ"
               value={summary.data ? `${summary.data.overdue.count} ໃບ` : "-"}
-              styles={{ content: { color: "#a8071a" } }}
+              styles={{ content: { color: token.colorErrorText } }}
             />
           </Card>
+        </Col>
+      </Row>
+
+      <Row gutter={[12, 24]}>
+        <Col xs={24} lg={15}>
+          <Title level={5}>ແນວໂນ້ມລາຍຮັບ (6 ເດືອນຍ້ອນຫຼັງ)</Title>
+          {revenueTrend.isLoading && <LoadingState label="ກຳລັງໂຫຼດຂໍ້ມູນລາຍຮັບ..." />}
+          {revenueTrend.isError && <ErrorState error={revenueTrend.error} />}
+          {revenueTrend.data && (
+            <Card size="small">
+              <div style={{ width: "100%", height: 260 }}>
+                <ResponsiveContainer>
+                  <BarChart data={trendData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                    <XAxis dataKey="label" fontSize={12} />
+                    <YAxis
+                      fontSize={12}
+                      width={56}
+                      tickFormatter={(v: number) => (v >= 1_000_000 ? `${(v / 1_000_000).toFixed(1)}ລ້ານ` : String(v))}
+                    />
+                    <Tooltip formatter={(v) => [formatKip(Number(v)), "ລາຍຮັບ"]} />
+                    <Bar dataKey="revenue" fill="#1677ff" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </Card>
+          )}
+        </Col>
+        <Col xs={24} lg={9}>
+          <Title level={5}>ອັດຕາການເຂົ້າພັກ</Title>
+          {summary.isLoading && <LoadingState label="ກຳລັງໂຫຼດຂໍ້ມູນຫ້ອງ..." />}
+          {summary.isError && <ErrorState error={summary.error} />}
+          {summary.data && (
+            <Card size="small">
+              <div style={{ width: "100%", height: 260 }}>
+                <ResponsiveContainer>
+                  <PieChart>
+                    <Pie
+                      data={occupancyData}
+                      dataKey="value"
+                      nameKey="name"
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={45}
+                      outerRadius={80}
+                      paddingAngle={2}
+                      label={({ value, percent }) => `${value} (${Math.round((percent ?? 0) * 100)}%)`}
+                      labelLine={false}
+                      fontSize={12}
+                    >
+                      {occupancyData.map((d) => (
+                        <Cell key={d.name} fill={statusColors.room(d.name).border} />
+                      ))}
+                    </Pie>
+                    <Tooltip formatter={(v, name) => [`${Number(v)} ຫ້ອງ`, String(name)]} />
+                    <Legend />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+            </Card>
+          )}
         </Col>
       </Row>
 
@@ -86,14 +162,20 @@ export function Dashboard() {
                     hoverable
                     style={{
                       textAlign: "center",
-                      background: statusColor[room.Status],
-                      borderColor: statusBorder[room.Status],
+                      background: statusColors.room(room.Status).bg,
+                      borderColor: statusColors.room(room.Status).border,
                     }}
                   >
-                    <div style={{ fontSize: 20, fontWeight: 700, color: statusTextColor[room.Status] }}>
+                    <div style={{ fontSize: 20, fontWeight: 700, color: statusColors.room(room.Status).text }}>
                       {room.RoomNo}
                     </div>
-                    <div style={{ fontSize: 12, color: statusTextColor[room.Status] }}>{room.Status}</div>
+                    <div style={{ fontSize: 12, color: statusColors.room(room.Status).text }}>{room.Status}</div>
+                    {room.Status === "ມີຄົນເຊົ່າ" && contractEndDateByRoom.get(room.RoomID) && (
+                      <div style={{ fontSize: 11, color: statusColors.room(room.Status).text, marginTop: 2 }}>
+                        ໝົດ {formatDate(contractEndDateByRoom.get(room.RoomID))} (
+                        {formatDaysLeft(contractEndDateByRoom.get(room.RoomID)!)})
+                      </div>
+                    )}
                   </Card>
                 </Link>
               </Col>
