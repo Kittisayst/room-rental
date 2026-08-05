@@ -51,3 +51,25 @@ export function useDeleteRoom() {
     },
   });
 }
+
+export function useUploadRoomImage() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ roomId, imageBase64, mimeType, fileName }: { roomId: string; imageBase64: string; mimeType: string; fileName: string }) =>
+      api.uploadRoomImage(roomId, imageBase64, mimeType, fileName),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["rooms"] });
+    },
+  });
+}
+
+export function useDeleteRoomImage() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ roomId, imageUrl }: { roomId: string; imageUrl: string }) =>
+      api.deleteRoomImage(roomId, imageUrl),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["rooms"] });
+    },
+  });
+}

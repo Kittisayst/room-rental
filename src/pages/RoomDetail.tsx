@@ -40,7 +40,7 @@ export function RoomDetail() {
 
   return (
     <Space orientation="vertical" size={24} style={{ width: "100%" }}>
-      <Link to="/">← ກັບໄປໜ້າຫຼັກ</Link>
+      <Link to="/admin">← ກັບໄປໜ້າຫຼັກ</Link>
 
       <Card>
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 12 }}>

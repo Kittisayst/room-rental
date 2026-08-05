@@ -49,10 +49,94 @@ function runMigration() {
       down: function (db) {
         db.dropTable("Payments");
       }
+    },
+    {
+      version: "005",
+      name: "create_users",
+      up: function (db) {
+        db.createTable("Users", [
+          "id", "UserID", "Username", "PasswordHash", "PasswordSalt", "Token", "TokenExpiresAt"
+        ]);
+      },
+      down: function (db) {
+        db.dropTable("Users");
+      }
+    },
+    {
+      version: "006",
+      name: "create_config",
+      up: function (db) {
+        db.createTable("Config", ["id", "Key", "Value"]);
+      },
+      down: function (db) {
+        db.dropTable("Config");
+      }
+    },
+    {
+      version: "007",
+      name: "create_inquiries",
+      up: function (db) {
+        db.createTable("Inquiries", ["id", "InquiryID", "Name", "Phone", "RoomID", "Status", "CreatedAt"]);
+      },
+      down: function (db) {
+        db.dropTable("Inquiries");
+      }
     }
   ];
 
   const result = SheetORM.migrate(SPREADSHEET_ID, migrations);
+  Logger.log(JSON.stringify(result));
+}
+
+/**
+ * ຮັນຄັ້ງດຽວດ້ວຍມືຈາກ Apps Script Editor ເພື່ອສ້າງ Drive folder ສຳລັບເກັບຮູບຫ້ອງ.
+ * ຫຼັງຮັນແລ້ວ, copy ID ຈາກ Logger ໄປແທນ DRIVE_FOLDER_ID ໃນ Config.js ແລ້ວ push/deploy ຄືນ.
+ */
+function setupDriveFolder() {
+  const folder = DriveApp.createFolder("room-rental-images");
+  Logger.log("ສ້າງ Drive folder ສຳເລັດ, ID: " + folder.getId());
+}
+
+/**
+ * ຮັນຄັ້ງດຽວດ້ວຍມືຈາກ Apps Script Editor ເພື່ອເພີ່ມ column ໃໝ່ (Description/Images) ໃສ່ Sheet "Rooms" ທີ່ມີຢູ່ແລ້ວ.
+ */
+function addRoomImageColumns() {
+  const sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName("Rooms");
+  const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  const newColumns = ["Description", "Images"];
+
+  newColumns.forEach(function (col) {
+    if (headers.indexOf(col) === -1) {
+      sheet.getRange(1, sheet.getLastColumn() + 1).setValue(col);
+    }
+  });
+
+  Logger.log("ເພີ່ມ column ໃໝ່ໃຫ້ Rooms ສຳເລັດ");
+}
+
+/**
+ * ຮັນຄັ້ງດຽວດ້ວຍມືຈາກ Apps Script Editor ເພື່ອສ້າງ admin user ຄົນທຳອິດ (ບໍ່ມີໜ້າ signup ໃນລະບົບ).
+ * ແກ້ USERNAME/PASSWORD ຂ້າງລຸ່ມນີ້ກ່ອນຮັນ, ແລ້ວລຶບ/ປ່ຽນລະຫັດຜ່ານຄືນຫຼັງໃຊ້ງານແລ້ວ (ຢ່າຄ້າງໄວ້ໃນ source code).
+ */
+function seedFirstAdminUser() {
+  const USERNAME = "admin";
+  const PASSWORD = "CHANGE_ME_BEFORE_RUNNING";
+
+  const users = usersTable_();
+  const existing = findOneWhere_(users, "Username", USERNAME);
+  if (existing) {
+    Logger.log("ຜູ້ໃຊ້ '" + USERNAME + "' ມີຢູ່ແລ້ວ, ຂ້າມການສ້າງ");
+    return;
+  }
+
+  const salt = generateSalt_();
+  const hash = hashPassword_(PASSWORD, salt);
+  const result = users.insert({
+    UserID: nextId_(users, "U", 3),
+    Username: USERNAME,
+    PasswordHash: hash,
+    PasswordSalt: salt
+  });
   Logger.log(JSON.stringify(result));
 }
 

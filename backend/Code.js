@@ -1,6 +1,17 @@
+// action ໃນລາຍການນີ້ບໍ່ຕ້ອງການ token — ທຸກ action ອື່ນຕ້ອງຜ່ານ requireAuth_ ກ່ອນ
+const PUBLIC_ACTIONS_ = ["login", "logout", "getPublicRooms", "getConfig"];
+
+function authErrorResponse_() {
+  return { success: false, type: "AuthError", error: "ກະລຸນາເຂົ້າສູ່ລະບົບ" };
+}
+
 function doGet(e) {
   try {
     const action = e.parameter.action;
+
+    if (PUBLIC_ACTIONS_.indexOf(action) === -1 && !requireAuth_(e.parameter.token)) {
+      return jsonResponse_(authErrorResponse_());
+    }
 
     switch (action) {
       case "getRooms":
@@ -39,6 +50,12 @@ function doGet(e) {
         return jsonResponse_({ success: true, data: buildRevenueTrend_(months) });
       }
 
+      case "getPublicRooms":
+        return jsonResponse_(getPublicRooms_());
+
+      case "getConfig":
+        return jsonResponse_(getSiteConfig_());
+
       default:
         return jsonResponse_({ success: false, type: "NotFoundError", error: "ບໍ່ຮູ້ຈັກ action: " + action });
     }
@@ -51,8 +68,19 @@ function doPost(e) {
   try {
     const body = e.postData && e.postData.contents ? JSON.parse(e.postData.contents) : {};
     const action = (e.parameter && e.parameter.action) || body.action;
+    const token = (e.parameter && e.parameter.token) || body.token;
+
+    if (PUBLIC_ACTIONS_.indexOf(action) === -1 && !requireAuth_(token)) {
+      return jsonResponse_(authErrorResponse_());
+    }
 
     switch (action) {
+      case "login":
+        return jsonResponse_(login_(body));
+
+      case "logout":
+        return jsonResponse_(logout_(token));
+
       case "addRoom":
         return jsonResponse_(addRoom_(body));
 
@@ -103,6 +131,15 @@ function doPost(e) {
 
       case "deleteRoom":
         return jsonResponse_(deleteRoom_(body.RoomID));
+
+      case "uploadRoomImage":
+        return jsonResponse_(uploadRoomImage_(body));
+
+      case "deleteRoomImage":
+        return jsonResponse_(deleteRoomImage_(body));
+
+      case "updateConfig":
+        return jsonResponse_(updateSiteConfig_(body));
 
       default:
         return jsonResponse_({ success: false, type: "NotFoundError", error: "ບໍ່ຮູ້ຈັກ action: " + action });

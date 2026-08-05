@@ -1,0 +1,3 @@
+# Token-based auth stored on the Users row, not JWT
+
+The Admin App needs login, but the backend (Google Apps Script Web App) is stateless per request and the frontend is a separate SPA — there's no native cookie/session support to lean on. We store a random `Token` + `TokenExpiresAt` directly on each `Users` row instead of issuing signed JWTs. This avoids hand-rolling HMAC sign/verify in Apps Script and avoids a separate `Sessions` sheet; the trade-off is that every authenticated request costs a sheet lookup by token, and revoking a session means clearing one cell rather than JWTs expiring on their own. Acceptable for this scale (one landlord, a handful of Admin Users).

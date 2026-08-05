@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Layout as AntLayout, Menu, Button, Grid, theme } from "antd";
+import { Layout as AntLayout, Menu, Button, Dropdown, Grid, theme } from "antd";
 import {
   MenuFoldOutlined,
   MenuUnfoldOutlined,
@@ -8,22 +8,28 @@ import {
   TeamOutlined,
   FileTextOutlined,
   WalletOutlined,
+  SettingOutlined,
+  MoreOutlined,
   BulbOutlined,
   BulbFilled,
+  LogoutOutlined,
 } from "@ant-design/icons";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useThemeMode } from "../hooks/useThemeMode";
+import { useAuth } from "../hooks/useAuth";
 
 const { Header, Sider, Content } = AntLayout;
 const { useBreakpoint } = Grid;
 
 const navItems = [
-  { key: "/", icon: <HomeOutlined />, label: "ພາບລວມ" },
-  { key: "/rooms", icon: <BankOutlined />, label: "ຫ້ອງ" },
-  { key: "/tenants", icon: <TeamOutlined />, label: "ຜູ້ເຊົ່າ" },
-  { key: "/contracts", icon: <FileTextOutlined />, label: "ສັນຍາ" },
-  { key: "/payments", icon: <WalletOutlined />, label: "ບິນ/ຊຳລະ" },
+  { key: "/admin", icon: <HomeOutlined />, label: "ພາບລວມ" },
+  { key: "/admin/rooms", icon: <BankOutlined />, label: "ຫ້ອງ" },
+  { key: "/admin/tenants", icon: <TeamOutlined />, label: "ຜູ້ເຊົ່າ" },
+  { key: "/admin/contracts", icon: <FileTextOutlined />, label: "ສັນຍາ" },
+  { key: "/admin/payments", icon: <WalletOutlined />, label: "ບິນ/ຊຳລະ" },
 ];
+
+const secondaryNavItems = [{ key: "/admin/settings", icon: <SettingOutlined />, label: "ຕັ້ງຄ່າ" }];
 
 export function Layout() {
   const [collapsed, setCollapsed] = useState(false);
@@ -32,11 +38,18 @@ export function Layout() {
   const screens = useBreakpoint();
   const isMobile = !screens.md;
   const { isDark, toggle: toggleTheme } = useThemeMode();
+  const { logout } = useAuth();
   const { token } = theme.useToken();
 
+  const allNavItems = [...navItems, ...secondaryNavItems];
   const selectedKey =
-    navItems.find((item) => item.key !== "/" && location.pathname.startsWith(item.key))?.key ??
-    "/";
+    allNavItems.find((item) => item.key !== "/admin" && location.pathname.startsWith(item.key))?.key ??
+    "/admin";
+
+  const handleLogout = () => {
+    logout();
+    navigate("/admin/login", { replace: true });
+  };
 
   return (
     <AntLayout style={{ minHeight: "100svh" }}>
@@ -58,7 +71,7 @@ export function Layout() {
           }}
         >
           <Link
-            to="/"
+            to="/admin"
             style={{
               display: "flex",
               alignItems: "center",
@@ -79,7 +92,7 @@ export function Layout() {
           <Menu
             mode="inline"
             selectedKeys={[selectedKey]}
-            items={navItems}
+            items={[...navItems, { type: "divider" as const }, ...secondaryNavItems]}
             onClick={({ key }) => navigate(key)}
             style={{ borderInlineEnd: "none", background: "transparent" }}
           />
@@ -118,6 +131,19 @@ export function Layout() {
             onClick={toggleTheme}
             style={{ marginInlineStart: "auto" }}
           />
+          {isMobile && (
+            <Dropdown
+              menu={{
+                items: secondaryNavItems,
+                selectedKeys: [selectedKey],
+                onClick: ({ key }) => navigate(key),
+              }}
+              trigger={["click"]}
+            >
+              <Button type="text" aria-label="ເມນູເພີ່ມເຕີມ" icon={<MoreOutlined />} />
+            </Dropdown>
+          )}
+          <Button type="text" aria-label="ອອກຈາກລະບົບ" icon={<LogoutOutlined />} onClick={handleLogout} />
         </Header>
         <Content className="page-content" style={isMobile ? { paddingBottom: "calc(64px + env(safe-area-inset-bottom))" } : undefined}>
           <div style={{ maxWidth: 1100, margin: "0 auto" }}>

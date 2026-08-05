@@ -48,6 +48,17 @@ function formatDate_(date) {
   return Utilities.formatDate(date, "Asia/Bangkok", "yyyy-MM-dd");
 }
 
+function getConfig_(key) {
+  const row = findOneWhere_(configTable_(), "Key", key);
+  return row ? row.Value : null;
+}
+
+function setConfig_(key, value) {
+  const row = findOneWhere_(configTable_(), "Key", key);
+  if (row) return configTable_().update(row.id, { Value: value });
+  return configTable_().insert({ Key: key, Value: value });
+}
+
 // Google Sheets ບາງຄັ້ງ auto-convert cell ທີ່ຂຽນເປັນ string ວັນທີ ("2026-05-03") ໃຫ້ກາຍເປັນ Date cell ຈິງ,
 // ແລະ SheetORM ເອງເມື່ອອ່ານຄືນມາ ກໍ່ String(dateObject) ແບບກົງໆ (ບໍ່ແມ່ນ toISOString/formatDate) ກ່ອນສົ່ງຄືນແຖວ —
 // ຄ່າທີ່ໄດ້ຈຶ່ງເປັນ string ຮູບແບບ "Mon Aug 03 2026 00:00:00 GMT+0700 (...)" ບໍ່ແມ່ນ Date object ອີກຕໍ່ໄປ
@@ -70,6 +81,34 @@ function normalizePaymentRow_(p) {
     DueDate: normalizeDateStr_(p.DueDate, "yyyy-MM-dd"),
     PaidDate: normalizeDateStr_(p.PaidDate, "yyyy-MM-dd")
   });
+}
+
+// Apps Script ບໍ່ມີ bcrypt — ໃຊ້ SHA-256 + per-user salt ແທນ (ມາດຕະຖານສຸດທີ່ເຮັດໄດ້ໂດຍບໍ່ພຶ່ງ library ພາຍນອກ)
+function hashPassword_(password, salt) {
+  const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, password + salt);
+  return digest.map(function (byte) {
+    const v = (byte < 0 ? byte + 256 : byte).toString(16);
+    return v.length === 1 ? "0" + v : v;
+  }).join("");
+}
+
+function generateSalt_() {
+  return Utilities.getUuid();
+}
+
+function generateToken_() {
+  return Utilities.getUuid();
+}
+
+function tokenExpiryFromNow_() {
+  const d = new Date();
+  d.setDate(d.getDate() + 7);
+  return d.toISOString();
+}
+
+function isTokenExpired_(expiresAt) {
+  if (!expiresAt) return true;
+  return new Date(expiresAt).getTime() < Date.now();
 }
 
 function addMonths_(date, months) {

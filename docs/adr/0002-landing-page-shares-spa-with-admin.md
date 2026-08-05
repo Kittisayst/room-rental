@@ -1,0 +1,3 @@
+# Public Landing Page lives in the same SPA/deploy as the Admin App
+
+The Landing Page (public, `/`) and the Admin App (authenticated, `/admin`) are different audiences with different visual goals, but we're shipping them as one React app / one Vite build rather than splitting them into separate deployable projects. This keeps a single `npm run build` / `.env` / hosting setup instead of two, at the cost of both audiences' code living in the same bundle (mitigated by React Router code-splitting if bundle size becomes a problem later). If the Landing Page ever needs independent scaling, a CDN, or a different hosting story than the admin tool, this decision should be revisited.

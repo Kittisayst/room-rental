@@ -1,8 +1,15 @@
 // ID ຂອງ Google Sheet ທີ່ໃຊ້ເປັນ database
 const SPREADSHEET_ID = "128Ke7xxxnlEweStKDh5UdAeos6be0LOrgYDWj5R2BuU";
 
+// ID ຂອງ Drive folder ທີ່ໃຊ້ເກັບຮູບຫ້ອງ — ຮັນ setupDriveFolder() (Migration.js) ຄັ້ງດຽວກ່ອນ ແລ້ວແທນຄ່ານີ້
+const DRIVE_FOLDER_ID = "11GVHeDNvp-CcGhOYNbBR7GepaqUJnsLJ";
+
 function getDb_() {
   return SheetORM.connect(SPREADSHEET_ID);
+}
+
+function getDriveFolder_() {
+  return SheetORM.driveConnect(DRIVE_FOLDER_ID);
 }
 
 function roomsTable_() {
@@ -14,7 +21,9 @@ function roomsTable_() {
     MonthlyPrice: { type: "number", required: true, min: 0 },
     YearlyPrice: { type: "number", min: 0 },
     Status: { type: "string", required: true, enum: ["ຫວ່າງ", "ມີຄົນເຊົ່າ", "ສ້ອມແປງ"], default: "ຫວ່າງ" },
-    Note: { type: "string" }
+    Note: { type: "string" },
+    Description: { type: "string" },
+    Images: { type: "string" } // comma-separated URL ຫຼາຍສຸດ 5 ຮູບ, ຈັດການ append/remove ຜ່ານ uploadRoomImage_/deleteRoomImage_
   });
 }
 
@@ -46,6 +55,26 @@ function contractsTable_() {
     Deposit: { type: "number", min: 0 },
     RentAmount: { type: "number", required: true, min: 0 },
     Status: { type: "string", enum: ["ໃຊ້ງານ", "ໝົດອາຍຸ", "ຍົກເລີກ"], default: "ໃຊ້ງານ" }
+  });
+}
+
+function usersTable_() {
+  return getDb_().table("Users").schema({
+    id: { type: "string" },
+    UserID: { type: "string" },
+    Username: { type: "string", required: true },
+    PasswordHash: { type: "string", required: true },
+    PasswordSalt: { type: "string", required: true },
+    Token: { type: "string" },
+    TokenExpiresAt: { type: "string" }
+  });
+}
+
+function configTable_() {
+  return getDb_().table("Config").schema({
+    id: { type: "string" },
+    Key: { type: "string", required: true },
+    Value: { type: "string" }
   });
 }
 

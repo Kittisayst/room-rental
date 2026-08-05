@@ -156,7 +156,7 @@ export function Dashboard() {
           <Row gutter={[12, 12]}>
             {rooms.data.map((room) => (
               <Col key={room.RoomID} xs={8} sm={6} md={4}>
-                <Link to={`/rooms/${room.RoomID}`}>
+                <Link to={`/admin/rooms/${room.RoomID}`}>
                   <Card
                     size="small"
                     hoverable

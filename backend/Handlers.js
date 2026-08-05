@@ -1,3 +1,75 @@
+function login_(body) {
+  const username = body.Username;
+  const password = body.Password;
+  if (!username || !password) {
+    return { success: false, type: "ValidationError", error: "ກະລຸນາລະບຸຊື່ຜູ້ໃຊ້ ແລະ ລະຫັດຜ່ານ" };
+  }
+
+  const user = findOneWhere_(usersTable_(), "Username", username);
+  if (!user || hashPassword_(password, user.PasswordSalt) !== user.PasswordHash) {
+    return { success: false, type: "AuthError", error: "ຊື່ຜູ້ໃຊ້ ຫຼື ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ" };
+  }
+
+  const token = generateToken_();
+  const expiresAt = tokenExpiryFromNow_();
+  const updated = usersTable_().update(user.id, { Token: token, TokenExpiresAt: expiresAt });
+  if (updated && updated.success === false) return updated;
+
+  return { success: true, data: { token: token, username: user.Username } };
+}
+
+// ຄືນ user row ຖ້າ token ຖືກຕ້ອງ+ຍັງບໍ່ໝົດອາຍຸ (ພ້ອມ refresh ອາຍຸໃໝ່ອີກ 7 ມື້), ຄືນ null ຖ້າບໍ່ຖືກຕ້ອງ
+function requireAuth_(token) {
+  if (!token) return null;
+  const user = findOneWhere_(usersTable_(), "Token", token);
+  if (!user || isTokenExpired_(user.TokenExpiresAt)) return null;
+
+  usersTable_().update(user.id, { TokenExpiresAt: tokenExpiryFromNow_() });
+  return user;
+}
+
+function logout_(token) {
+  const user = findOneWhere_(usersTable_(), "Token", token);
+  if (!user) return { success: true, data: null };
+  return usersTable_().update(user.id, { Token: "", TokenExpiresAt: "" });
+}
+
+function getPublicRooms_() {
+  const rooms = unwrap_(roomsTable_().where("Status", "=", "ຫວ່າງ").get()) || [];
+  const data = rooms.map(function (r) {
+    return {
+      RoomID: r.RoomID,
+      RoomNo: r.RoomNo,
+      Type: r.Type,
+      MonthlyPrice: r.MonthlyPrice,
+      YearlyPrice: r.YearlyPrice,
+      Description: r.Description,
+      Images: r.Images
+    };
+  });
+  return { success: true, data: data };
+}
+
+// body.Website ຄື honeypot field — ຄົນປົກກະຕິບໍ່ເຫັນ (ເຊື່ອງດ້ວຍ CSS), bot ມັກຈະຕື່ມ. ຖ້າມີຄ່າ ຄືນ success
+// ປອມໆໂດຍບໍ່ບັນທຶກ ເພື່ອບໍ່ໃຫ້ bot ຮູ້ວ່າຖືກບລັອກ
+// ລາຍການ key ທັງໝົດທີ່ອະນຸຍາດໃນ Config sheet — ເພີ່ມ key ໃໝ່ທີ່ນີ້ບ່ອນດຽວ ທັງ get/update ຈະຮອງຮັບອັດຕະໂນມັດ
+const SITE_CONFIG_KEYS_ = ["WhatsAppNumber", "LocationAddress", "LocationHours", "LocationQuery"];
+
+function getSiteConfig_() {
+  const data = {};
+  SITE_CONFIG_KEYS_.forEach(function (key) {
+    data[key] = getConfig_(key) || "";
+  });
+  return { success: true, data: data };
+}
+
+function updateSiteConfig_(body) {
+  SITE_CONFIG_KEYS_.forEach(function (key) {
+    if (body[key] !== undefined) setConfig_(key, body[key]);
+  });
+  return getSiteConfig_();
+}
+
 function addRoom_(body) {
   const rooms = roomsTable_();
   const roomId = nextId_(rooms, "R", 2);
@@ -23,6 +95,69 @@ function deleteRoom_(roomId) {
   }
 
   return roomsTable_().delete(room.id);
+}
+
+const MAX_ROOM_IMAGES_ = 5;
+
+function parseImageList_(images) {
+  return (images || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+}
+
+function driveFileIdFromUrl_(url) {
+  // ຮອງຮັບທັງ 2 ຮູບແບບ: uc?export=view&id=<id> (ປັດຈຸບັນ) ແລະ /d/<id> (ຮູບແບບເກົ່າ, ຖືກ Google throttle)
+  const queryMatch = /[?&]id=([^&]+)/.exec(url || "");
+  if (queryMatch) return queryMatch[1];
+  const pathMatch = /\/d\/([^/]+)/.exec(url || "");
+  return pathMatch ? pathMatch[1] : null;
+}
+
+function uploadRoomImage_(body) {
+  const room = findOneWhere_(roomsTable_(), "RoomID", body.RoomID);
+  if (!room) return { success: false, type: "NotFoundError", error: "ບໍ່ພົບຫ້ອງນີ້" };
+
+  const images = parseImageList_(room.Images);
+  if (images.length >= MAX_ROOM_IMAGES_) {
+    return { success: false, type: "ValidationError", error: "ອັບໂຫຼດໄດ້ສູງສຸດ " + MAX_ROOM_IMAGES_ + " ຮູບຕໍ່ຫ້ອງ" };
+  }
+  if (!body.ImageBase64 || !body.MimeType) {
+    return { success: false, type: "ValidationError", error: "ຂໍ້ມູນຮູບບໍ່ຄົບຖ້ວນ" };
+  }
+
+  const blob = Utilities.newBlob(Utilities.base64Decode(body.ImageBase64), body.MimeType, body.FileName || "room-image");
+  const inserted = getDriveFolder_().insert({ blob: blob, name: body.FileName || "room-image", sharing: "public" });
+  if (inserted && inserted.success === false) return inserted;
+
+  const fileId = unwrap_(inserted) && unwrap_(inserted).id;
+  if (!fileId) return { success: false, type: "ServerError", error: "ອັບໂຫຼດຮູບບໍ່ສຳເລັດ" };
+
+  const imageUrl = getDriveFolder_().getImageUrl(fileId);
+
+  images.push(imageUrl);
+  const updated = roomsTable_().update(room.id, { Images: images.join(",") });
+  if (updated && updated.success === false) return updated;
+
+  return { success: true, data: unwrap_(updated) || Object.assign({}, room, { Images: images.join(",") }) };
+}
+
+function deleteRoomImage_(body) {
+  const room = findOneWhere_(roomsTable_(), "RoomID", body.RoomID);
+  if (!room) return { success: false, type: "NotFoundError", error: "ບໍ່ພົບຫ້ອງນີ້" };
+
+  const images = parseImageList_(room.Images).filter(function (url) { return url !== body.ImageUrl; });
+
+  const fileId = driveFileIdFromUrl_(body.ImageUrl);
+  if (fileId) {
+    try {
+      DriveApp.getFileById(fileId).setTrashed(true);
+    } catch (err) {
+      // ຮູບອາດຖືກລຶບໄປແລ້ວ ຫຼື ບໍ່ພົບໄຟລ໌ — ບໍ່ໃຫ້ຢຸດການລຶບອອກຈາກລາຍການ
+    }
+  }
+
+  const updated = roomsTable_().update(room.id, { Images: images.join(",") });
+  if (updated && updated.success === false) return updated;
+
+  return { success: true, data: unwrap_(updated) || Object.assign({}, room, { Images: images.join(",") }) };
 }
 
 function addTenant_(body) {

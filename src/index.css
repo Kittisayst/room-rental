@@ -27,3 +27,9 @@ body {
     padding: 12px;
   }
 }
+
+@media (max-width: 720px) {
+  .landing-location-grid {
+    grid-template-columns: 1fr !important;
+  }
+}

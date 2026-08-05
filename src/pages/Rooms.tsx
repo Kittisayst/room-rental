@@ -15,10 +15,20 @@ import {
   Table,
   theme,
   Typography,
+  Upload,
 } from "antd";
+import { DeleteOutlined } from "@ant-design/icons";
 import { Link } from "react-router-dom";
 import { useReactToPrint } from "react-to-print";
-import { useAddRoom, useDeleteRoom, useRooms, useUpdateRoom, useUpdateRoomStatus } from "../hooks/useRooms";
+import {
+  useAddRoom,
+  useDeleteRoom,
+  useDeleteRoomImage,
+  useRooms,
+  useUpdateRoom,
+  useUpdateRoomStatus,
+  useUploadRoomImage,
+} from "../hooks/useRooms";
 import { CardSkeleton, ErrorState, TableSkeleton } from "../components/Feedback";
 import { useIsMobile } from "../hooks/useIsMobile";
 import { usePagination, DEFAULT_PAGE_SIZE } from "../hooks/usePagination";
@@ -31,6 +41,7 @@ import type { Room } from "../types";
 const { Title, Text } = Typography;
 
 const roomStatuses: Room["Status"][] = ["ຫວ່າງ", "ມີຄົນເຊົ່າ", "ສ້ອມແປງ"];
+const MAX_ROOM_IMAGES = 5;
 
 interface RoomFormValues {
   RoomNo: string;
@@ -38,6 +49,24 @@ interface RoomFormValues {
   MonthlyPrice: number;
   YearlyPrice?: number;
   Note?: string;
+  Description?: string;
+}
+
+function parseImageList(images?: string): string[] {
+  return (images ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+}
+
+function fileToBase64(file: File): Promise<{ base64: string; mimeType: string }> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result as string;
+      const base64 = result.slice(result.indexOf(",") + 1);
+      resolve({ base64, mimeType: file.type });
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
 }
 
 export function Rooms() {
@@ -55,7 +84,35 @@ export function Rooms() {
   const updateRoom = useUpdateRoom();
   const deleteRoom = useDeleteRoom();
   const updateStatus = useUpdateRoomStatus();
+  const uploadImage = useUploadRoomImage();
+  const deleteImage = useDeleteRoomImage();
   const { page, setPage, pageSize, total, paged } = usePagination(rooms.data);
+
+  // ອີງໃສ່ຂໍ້ມູນລ່າສຸດຈາກ query ແທນ editingRoom snapshot ເກົ່າ ເພື່ອໃຫ້ gallery ອັບເດດທັນທີຫຼັງອັບໂຫຼດ/ລຶບຮູບ
+  const liveEditingRoom = editingRoom ? rooms.data?.find((r) => r.RoomID === editingRoom.RoomID) ?? editingRoom : null;
+  const editingImages = parseImageList(liveEditingRoom?.Images);
+
+  const handleUploadImage = async (file: File) => {
+    if (!editingRoom) return false;
+    try {
+      const { base64, mimeType } = await fileToBase64(file);
+      await uploadImage.mutateAsync({ roomId: editingRoom.RoomID, imageBase64: base64, mimeType, fileName: file.name });
+      message.success("ອັບໂຫຼດຮູບສຳເລັດ");
+    } catch (err) {
+      message.error(err instanceof Error ? err.message : "ອັບໂຫຼດຮູບບໍ່ສຳເລັດ");
+    }
+    return false;
+  };
+
+  const handleDeleteImage = async (imageUrl: string) => {
+    if (!editingRoom) return;
+    try {
+      await deleteImage.mutateAsync({ roomId: editingRoom.RoomID, imageUrl });
+      message.success("ລຶບຮູບສຳເລັດ");
+    } catch (err) {
+      message.error(err instanceof Error ? err.message : "ເກີດຂໍ້ຜິດພາດ");
+    }
+  };
 
   const listPrintRef = useRef<HTMLDivElement>(null);
   const printList = useReactToPrint({ contentRef: listPrintRef, documentTitle: "ລາຍງານຫ້ອງ" });
@@ -99,6 +156,7 @@ export function Rooms() {
       MonthlyPrice: room.MonthlyPrice,
       YearlyPrice: room.YearlyPrice,
       Note: room.Note,
+      Description: room.Description,
     });
     setEditingRoom(room);
   };
@@ -128,7 +186,7 @@ export function Rooms() {
       title: "ຫ້ອງ",
       dataIndex: "RoomNo",
       key: "RoomNo",
-      render: (v: string, record: Room) => <Link to={`/rooms/${record.RoomID}`}>{v}</Link>,
+      render: (v: string, record: Room) => <Link to={`/admin/rooms/${record.RoomID}`}>{v}</Link>,
     },
     { title: "ປະເພດ", dataIndex: "Type", key: "Type" },
     {
@@ -224,7 +282,7 @@ export function Rooms() {
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
                     <div>
-                      <Link to={`/rooms/${r.RoomID}`} style={{ fontSize: 16, fontWeight: 600 }}>
+                      <Link to={`/admin/rooms/${r.RoomID}`} style={{ fontSize: 16, fontWeight: 600 }}>
                         ຫ້ອງ {r.RoomNo}
                       </Link>
                       {r.Type && <div style={{ color: token.colorTextSecondary, fontSize: 13 }}>{r.Type}</div>}
@@ -315,6 +373,9 @@ export function Rooms() {
           <Form.Item name="Note" label="ໝາຍເຫດ (ຖ້າມີ)">
             <Input.TextArea rows={2} />
           </Form.Item>
+          <Form.Item name="Description" label="ຄຳອະທິບາຍຫ້ອງ (ສະແດງໃນໜ້າ landing page)">
+            <Input.TextArea rows={3} />
+          </Form.Item>
         </Form>
       </Modal>
 
@@ -345,7 +406,44 @@ export function Rooms() {
           <Form.Item name="Note" label="ໝາຍເຫດ (ຖ້າມີ)">
             <Input.TextArea rows={2} />
           </Form.Item>
+          <Form.Item name="Description" label="ຄຳອະທິບາຍຫ້ອງ (ສະແດງໃນໜ້າ landing page)">
+            <Input.TextArea rows={3} />
+          </Form.Item>
         </Form>
+
+        <div style={{ marginTop: 8 }}>
+          <div style={{ marginBottom: 8, fontWeight: 500 }}>ຮູບຫ້ອງ ({editingImages.length}/{MAX_ROOM_IMAGES})</div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 8 }}>
+            {editingImages.map((url) => (
+              <div key={url} style={{ position: "relative" }}>
+                <img
+                  src={url}
+                  alt=""
+                  style={{ width: 88, height: 88, objectFit: "cover", borderRadius: 6, display: "block" }}
+                />
+                <Button
+                  danger
+                  size="small"
+                  type="primary"
+                  icon={<DeleteOutlined />}
+                  loading={deleteImage.isPending}
+                  onClick={() => handleDeleteImage(url)}
+                  style={{ position: "absolute", top: 2, right: 2, minWidth: 0, width: 22, height: 22, padding: 0 }}
+                />
+              </div>
+            ))}
+          </div>
+          <Upload
+            accept="image/*"
+            showUploadList={false}
+            disabled={editingImages.length >= MAX_ROOM_IMAGES || uploadImage.isPending}
+            beforeUpload={handleUploadImage}
+          >
+            <Button loading={uploadImage.isPending} disabled={editingImages.length >= MAX_ROOM_IMAGES}>
+              + ອັບໂຫຼດຮູບ
+            </Button>
+          </Upload>
+        </div>
       </Modal>
 
       <div style={{ display: "none" }}>
