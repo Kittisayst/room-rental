@@ -54,7 +54,7 @@ function iconBadgeStyle(size = 48): CSSProperties {
     fontSize: size * 0.42,
     flexShrink: 0,
   };
-} 
+}
 
 function stepNodeStyle(size = 48): CSSProperties {
   return {
